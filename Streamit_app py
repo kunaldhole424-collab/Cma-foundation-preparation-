@@ -1,0 +1,158 @@
+import streamlit as st
+
+# Configure page for mobile devices
+st.set_page_config(page_title="CMA Foundation Prep", page_icon="🎓", layout="centered")
+
+# Custom CSS to make it look like a premium mobile quiz app (Prepology Style)
+st.markdown("""
+    <style>
+    .main-header { font-size: 24px; font-weight: bold; color: #1E3A8A; text-align: center; margin-bottom: 5px; }
+    .sub-header { font-size: 14px; color: #6B7280; text-align: center; margin-bottom: 20px; }
+    .card { background-color: #F9FAFB; padding: 15px; border-radius: 10px; border-left: 6px solid #3B82F6; margin-bottom: 20px; }
+    .question-text { font-size: 16px; font-weight: 600; color: #1F2937; margin-bottom: 10px; }
+    .score-box { background-color: #ECFDF5; padding: 15px; border-radius: 8px; border: 1px solid #10B981; text-align: center; }
+    </style>
+""", unsafe_allow_html=True)
+
+st.markdown("<div class='main-header'>🎓 CMA Foundation Prep</div>", unsafe_allow_html=True)
+st.markdown("<div class='sub-header'>Interactive Mobile Practice Portal</div>", unsafe_allow_html=True)
+
+# --- INTERNAL QUESTION BANK (CMA FOUNDATION SYLLABUS) ---
+quiz_data = {
+    "Paper 1: Business Laws & Communication": [
+        {
+            "id": 1,
+            "question": "Which of the following elements is absolutely essential for a valid contract?",
+            "options": ["Written agreement on stamp paper", "Free Consent of competent parties", "Presence of witnesses", "Registration with government"],
+            "correct": "Free Consent of competent parties"
+        },
+        {
+            "id": 2,
+            "question": "An offer made to a specific person or a specific group of persons is known as:",
+            "options": ["General Offer", "Specific Offer", "Cross Offer", "Counter Offer"],
+            "correct": "Specific Offer"
+        },
+        {
+            "id": 3,
+            "question": "In business communication, 'Downward Communication' flows from:",
+            "options": ["Subordinate to Superior", "Superior to Subordinate", "Horizontal departments", "External clients to management"],
+            "correct": "Superior to Subordinate"
+        }
+    ],
+    "Paper 2: Financial & Cost Accounting": [
+        {
+            "id": 1,
+            "question": "According to which accounting concept, the owner of a business is treated as a separate entity from their business?",
+            "options": ["Going Concern Concept", "Money Measurement Concept", "Business Entity Concept", "Dual Aspect Concept"],
+            "correct": "Business Entity Concept"
+        },
+        {
+            "id": 2,
+            "question": "Which of the following is considered a 'Prime Cost' in cost accounting?",
+            "options": ["Factory Rent", "Direct Materials consumed", "Depreciation of Machinery", "Supervisor Salary"],
+            "correct": "Direct Materials consumed"
+        },
+        {
+            "id": 3,
+            "question": "The process of recording transactions in a Journal is called:",
+            "options": ["Posting", "Balancing", "Journalizing", "Casting"],
+            "correct": "Journalizing"
+        }
+    ],
+    "Paper 3: Business Math & Statistics": [
+        {
+            "id": 1,
+            "question": "If the ratio of two numbers is 3:4 and their LCM is 180, what is the smaller number?",
+            "options": ["45", "60", "15", "30"],
+            "correct": "45"
+        },
+        {
+            "id": 2,
+            "question": "The measure of central tendency that is most affected by extreme values (outliers) is:",
+            "options": ["Median", "Mode", "Arithmetic Mean", "Geometric Mean"],
+            "correct": "Arithmetic Mean"
+        },
+        {
+            "id": 3,
+            "question": "What is the value of 5! (5 factorial)?",
+            "options": ["24", "120", "60", "15"],
+            "correct": "120"
+        }
+    ],
+    "Paper 4: Business Economics & Management": [
+        {
+            "id": 1,
+            "question": "When the percentage change in quantity demanded is exactly equal to the percentage change in price, the demand is said to be:",
+            "options": ["Perfectly Elastic", "Perfectly Inelastic", "Unitary Elastic", "Relatively Elastic"],
+            "correct": "Unitary Elastic"
+        },
+        {
+            "id": 2,
+            "question": "Who formulated the 'Hierarchy of Human Needs' theory of motivation?",
+            "options": ["Abraham Maslow", "Fredrick Taylor", "Henri Fayol", "Peter Drucker"],
+            "correct": "Abraham Maslow"
+        },
+        {
+            "id": 3,
+            "question": "Which market structure features a single seller controlling the entire supply of a product with no close substitutes?",
+            "options": ["Perfect Competition", "Monopoly", "Oligopoly", "Monopolistic Competition"],
+            "correct": "Monopoly"
+        }
+    ]
+}
+
+# --- MOBILE NAVIGATION MENU ---
+selected_paper = st.selectbox("📖 Choose Practice Paper:", list(quiz_data.keys()))
+questions = quiz_data[selected_paper]
+
+st.markdown("---")
+
+# --- QUIZ INTERFACE FORM ---
+with st.form(key=f"mobile_quiz_{selected_paper}"):
+    user_answers = {}
+    
+    for q in questions:
+        # Wrap each question in a nice visual card container
+        st.markdown(f"<div class='card'><div class='question-text'>Q{q['id']}. {q['question']}</div></div>", unsafe_allow_html=True)
+        
+        user_answers[q['id']] = st.radio(
+            "Select your answer:",
+            options=q['options'],
+            key=f"ans_{selected_paper}_{q['id']}",
+            index=None,
+            label_visibility="collapsed"
+        )
+        st.markdown("<br>", unsafe_allow_html=True)
+        
+    submit_btn = st.form_submit_button(label="🚀 Submit & Check Answers", use_container_width=True)
+
+# --- RESULTS & SCORE EVALUATION ---
+if submit_btn:
+    score = 0
+    total = len(questions)
+    
+    st.markdown("### 📊 Your Results:")
+    
+    for q in questions:
+        user_choice = user_answers[q['id']]
+        correct_choice = q['correct']
+        
+        if user_choice == correct_choice:
+            score += 1
+            st.success(f"🔹 **Q{q['id']}: Correct!** \nYour Answer: {user_choice}")
+        else:
+            st.error(f"🔸 **Q{q['id']}: Incorrect** \nYour Answer: {user_choice if user_choice else 'Skipped'} \n**Correct Answer:** {correct_choice}")
+            
+    # Final Score display
+    percentage = (score / total) * 100
+    st.markdown("---")
+    st.markdown(f"""
+        <div class='score-box'>
+            <span style='font-size: 22px; font-weight: bold; color: #065F46;'>
+                🎉 Final Score: {score} / {total} ({percentage:.1f}%)
+            </span>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    if percentage >= 50:
+        st.balloons()
